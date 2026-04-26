@@ -1,0 +1,38 @@
+{
+  "$schema": "tech schema v1",
+  "description": "30 innovation cards. type=permanent gives a passive buff while in your tableau. type=oneshot is discarded after use.",
+  "tech": [
+    { "id": "T01", "name": "Bessemer Converter",    "type": "permanent", "vp": 2, "effect": { "steel_action_extra_steel": 1 } },
+    { "id": "T02", "name": "Open-Hearth Furnace",   "type": "permanent", "vp": 2, "effect": { "steel_action_max_repeats_delta": 1 } },
+    { "id": "T03", "name": "Hot Metal Process",     "type": "permanent", "vp": 1, "effect": { "steel_action_pollution_delta": -1 } },
+    { "id": "T04", "name": "Westinghouse Air Brake","type": "permanent", "vp": 2, "effect": { "rail_freight_capacity_delta": 2 } },
+    { "id": "T05", "name": "Roebling Cable",        "type": "permanent", "vp": 3, "effect": { "bridge_cost_steel_delta": -1 } },
+    { "id": "T06", "name": "Frick Coke Cartel",     "type": "permanent", "vp": 2, "effect": { "coke_oven_yield_delta": 1, "round_pollution_delta": 1 } },
+    { "id": "T07", "name": "Heinz Bottling Line",   "type": "permanent", "vp": 2, "effect": { "secondary_yield_delta": 1 } },
+    { "id": "T08", "name": "Mellon Banking",        "type": "permanent", "vp": 1, "effect": { "income_phase_delta": 2, "endgame_vp_penalty": 3 } },
+    { "id": "T09", "name": "Carnegie Endowment",    "type": "permanent", "vp": 2, "effect": { "endgame_vp_per_tech": 1 } },
+    { "id": "T10", "name": "ALCOA Aluminum",        "type": "oneshot",   "vp": 0, "effect": { "convert": { "from": { "steel": 1 }, "to_choice": { "raw_any": 3 } } } },
+
+    { "id": "T11", "name": "Westinghouse Electric", "type": "permanent", "vp": 3, "effect": { "steel_mill_capacity_delta": 1 } },
+    { "id": "T12", "name": "G.W. Railroad",         "type": "oneshot",   "vp": 1, "effect": { "free_rail_segments": 4 } },
+    { "id": "T13", "name": "Ford Industrial Method","type": "oneshot",   "vp": 0, "effect": { "convert": { "from": { "steel": 3 }, "to": { "vp": 9 } } } },
+    { "id": "T14", "name": "Carnegie Library Grant","type": "permanent", "vp": 2, "effect": { "carnegie_library_action_free": true } },
+    { "id": "T15", "name": "Pitt University",      "type": "permanent", "vp": 2, "effect": { "tech_draw_each_era_end": 1 } },
+    { "id": "T16", "name": "Carnegie Tech",        "type": "permanent", "vp": 2, "effect": { "tech_action_choose_from": 3 } },
+    { "id": "T17", "name": "Mellon Institute",     "type": "permanent", "vp": 2, "effect": { "endgame_vp_per_5_money": 1 } },
+    { "id": "T18", "name": "Catalytic Refining",   "type": "permanent", "vp": 1, "effect": { "secondary_input_delta": -1 } },
+    { "id": "T19", "name": "PPG Plate Glass",      "type": "permanent", "vp": 2, "effect": { "limestone_action_extra": 1 } },
+    { "id": "T20", "name": "Pittsburgh Plate Glass","type": "oneshot",  "vp": 0, "effect": { "instant": { "vp": 6 }, "cost": { "limestone": 4 } } },
+
+    { "id": "T21", "name": "Forward Integration",  "type": "permanent", "vp": 2, "effect": { "contract_money_delta": 2 } },
+    { "id": "T22", "name": "Vertical Trust",       "type": "permanent", "vp": 3, "effect": { "self_owned_district_action_discount": 1 } },
+    { "id": "T23", "name": "Ohio Barge Line",      "type": "permanent", "vp": 2, "effect": { "river_shipping_capacity_delta": 2 } },
+    { "id": "T24", "name": "Monongahela Lock",     "type": "permanent", "vp": 1, "effect": { "river_shipping_cost_delta": -1 } },
+    { "id": "T25", "name": "Pittsburgh Press Ad",  "type": "oneshot",   "vp": 1, "effect": { "instant": { "influence": 3 } } },
+    { "id": "T26", "name": "City Hall Lobbyist",   "type": "permanent", "vp": 1, "effect": { "city_hall_yield_delta": 1 } },
+    { "id": "T27", "name": "Smoke Filter (R&D)",   "type": "permanent", "vp": 1, "effect": { "round_cleanup_pollution_remove": 1 } },
+    { "id": "T28", "name": "Iron Range Lease",     "type": "permanent", "vp": 2, "effect": { "iron_action_extra": 1 } },
+    { "id": "T29", "name": "Connellsville Coke",   "type": "permanent", "vp": 2, "effect": { "coal_action_extra": 1 } },
+    { "id": "T30", "name": "Renaissance Plan",     "type": "oneshot",   "vp": 4, "effect": { "instant": { "permanent_pollution_remove": 3 } } }
+  ]
+}

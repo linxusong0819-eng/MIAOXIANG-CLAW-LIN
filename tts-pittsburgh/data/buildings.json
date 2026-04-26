@@ -1,0 +1,75 @@
+{
+  "$schema": "buildings schema v1",
+  "buildings": [
+    {
+      "id": "factory",
+      "name": "工厂",
+      "cost":   { "money": 4, "steel": 1 },
+      "income": { "money": 1 },
+      "slots_per_player": 6,
+      "where": "any district with capacity",
+      "notes": "1 工厂槽产 $1，触发 A14 履约可叠加。"
+    },
+    {
+      "id": "steel_mill",
+      "name": "钢厂",
+      "cost":   { "money": 8, "steel": 2 },
+      "income": {},
+      "slots_per_player": 3,
+      "produce_per_round": { "steel_max": 2, "via_action": "A4" },
+      "where": "industry / steel district",
+      "notes": "炼钢动作必须用你自己的钢厂；每钢厂每回合至多产 2 钢。"
+    },
+    {
+      "id": "coke_oven",
+      "name": "焦炉",
+      "cost":   { "money": 5, "steel": 1 },
+      "income": {},
+      "slots_per_player": 2,
+      "auto_produce": { "coke": 1, "consumes": { "coal": 1 } },
+      "where": "coke district",
+      "notes": "生产阶段自动 1 煤 → 1 焦煤。"
+    },
+    {
+      "id": "wharf",
+      "name": "码头",
+      "cost":   { "money": 3 },
+      "income": { "free_raw": 1 },
+      "slots_per_player": 2,
+      "where": "river district",
+      "notes": "收入阶段产 1 自由基础资源；生产阶段补 1 公共订单。"
+    },
+    {
+      "id": "secondary",
+      "name": "副厂 (亨氏/纺织)",
+      "cost":   { "money": 5 },
+      "income": {},
+      "slots_per_player": 2,
+      "produce_per_round": { "goods_from_raw_2": 1 },
+      "where": "trade district",
+      "notes": "生产阶段：花 2 个非钢资源 → 1 商品。"
+    },
+    {
+      "id": "rail_segment",
+      "name": "铁路段",
+      "cost":   { "money": 1 },
+      "income": {},
+      "slots_per_player": 12,
+      "where": "edge between adjacent districts (or via bridge)",
+      "notes": "由 A7 铺设；每段 $1，连续铺最多 3 段。"
+    },
+    {
+      "id": "bridge",
+      "name": "桥梁",
+      "cost":   { "money": 6, "steel": 2 },
+      "income": {},
+      "slots_per_player": 4,
+      "where": "river bridge slot",
+      "notes": "桥既是 VP，也允许铁路跨河。"
+    }
+  ],
+  "preset_central_buildings": [
+    { "id": "rail_hub_central",  "at": "mckees_rocks", "purpose": "中立铁路枢纽，所有玩家可用作铁路起点" },
+    { "id": "coke_oven_central", "at": "braddock",     "purpose": "中立焦炉，玩家付 $1+1煤 可换 1 焦煤" }
+  ]
+}

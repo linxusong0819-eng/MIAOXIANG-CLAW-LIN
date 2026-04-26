@@ -1,0 +1,21 @@
+{
+  "$schema": "scoring schema v1",
+  "ingame": {
+    "carnegie_library": { "vp": 3, "once_per_player": true, "negates_pollution_penalty": true },
+    "heinz_factory":    { "vp": 5, "once_per_player": true },
+    "era_end_steel_majority": { "first": 3, "second": 1, "applies_at_eras": [2,3] },
+    "era_end_bridge_majority": { "first": 2, "second": 0, "applies_at_eras": [2,3] }
+  },
+  "endgame": {
+    "contracts": "sum_of_card_vp",
+    "tech_cards": "sum_of_card_vp",
+    "majority_steel_total":   { "first": 8, "second": 4, "third": 2 },
+    "majority_bridges":       { "first": 5, "second": 2 },
+    "majority_rail_segments": { "first": 5, "second": 2 },
+    "pollution_least":  3,
+    "pollution_most":  -3,
+    "money_per_vp": 10,
+    "permanent_pollution_per_vp": -1
+  },
+  "tiebreakers": ["steel_total","money_remaining","contracts_fulfilled"]
+}
