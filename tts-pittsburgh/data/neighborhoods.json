@@ -1,0 +1,49 @@
+{
+  "$schema": "neighborhoods schema v1",
+  "description": "24 districts/satellite towns on the Pittsburgh map. coords are TTS world XZ; resources are mineable types; capacity is build-slot count.",
+  "districts": [
+    { "id": "downtown",      "name": "Downtown / Golden Triangle", "coords": [0, 0],     "river": "point",      "resources": [],                "capacity": 2, "tag": "civic" },
+    { "id": "north_shore",   "name": "North Shore",                "coords": [0, 6],     "river": "allegheny",  "resources": [],                "capacity": 2, "tag": "civic" },
+    { "id": "strip",         "name": "Strip District",             "coords": [6, 4],     "river": "allegheny",  "resources": ["limestone"],     "capacity": 3, "tag": "trade" },
+    { "id": "lawrenceville", "name": "Lawrenceville",              "coords": [10, 6],    "river": "allegheny",  "resources": ["iron"],          "capacity": 3, "tag": "industry" },
+    { "id": "oakland",       "name": "Oakland",                    "coords": [10, 0],    "river": null,         "resources": [],                "capacity": 2, "tag": "academia" },
+    { "id": "hill",          "name": "Hill District",              "coords": [4, -2],    "river": null,         "resources": ["coal"],          "capacity": 2, "tag": "labor" },
+    { "id": "south_side",    "name": "South Side Flats",           "coords": [2, -6],    "river": "monongahela","resources": ["iron"],          "capacity": 3, "tag": "industry" },
+    { "id": "mt_washington", "name": "Mt. Washington",             "coords": [-4, -6],   "river": "monongahela","resources": ["coal"],          "capacity": 2, "tag": "incline" },
+    { "id": "homestead",     "name": "Homestead",                  "coords": [12, -6],   "river": "monongahela","resources": ["iron","coal"],   "capacity": 4, "tag": "steel" },
+    { "id": "braddock",      "name": "Braddock",                   "coords": [16, -6],   "river": "monongahela","resources": ["coal"],          "capacity": 4, "tag": "coke", "preset_building": "coke_oven_central" },
+    { "id": "rankin",        "name": "Rankin",                     "coords": [14, -8],   "river": "monongahela","resources": ["iron"],          "capacity": 2, "tag": "rail" },
+    { "id": "mckees_rocks",  "name": "McKees Rocks",               "coords": [-8, 0],    "river": "ohio",       "resources": [],                "capacity": 3, "tag": "rail",  "preset_building": "rail_hub_central" },
+    { "id": "manchester",    "name": "Manchester",                 "coords": [-4, 4],    "river": "ohio",       "resources": ["limestone"],     "capacity": 2, "tag": "trade" },
+    { "id": "bloomfield",    "name": "Bloomfield",                 "coords": [12, 2],    "river": null,         "resources": [],                "capacity": 2, "tag": "labor" },
+    { "id": "shadyside",     "name": "Shadyside",                  "coords": [14, 0],    "river": null,         "resources": [],                "capacity": 2, "tag": "civic" },
+    { "id": "squirrel_hill", "name": "Squirrel Hill",              "coords": [16, 2],    "river": null,         "resources": ["limestone"],     "capacity": 2, "tag": "civic" },
+    { "id": "polish_hill",   "name": "Polish Hill",                "coords": [8, 2],     "river": null,         "resources": ["coal"],          "capacity": 2, "tag": "labor" },
+    { "id": "east_liberty",  "name": "East Liberty",               "coords": [16, 4],    "river": null,         "resources": [],                "capacity": 3, "tag": "trade" },
+    { "id": "millvale",      "name": "Millvale",                   "coords": [8, 8],     "river": "allegheny",  "resources": ["iron"],          "capacity": 2, "tag": "industry" },
+    { "id": "etna",          "name": "Etna",                       "coords": [12, 10],   "river": "allegheny",  "resources": ["iron"],          "capacity": 2, "tag": "industry" },
+    { "id": "hazelwood",     "name": "Hazelwood",                  "coords": [10, -8],   "river": "monongahela","resources": ["coal"],          "capacity": 3, "tag": "coke" },
+    { "id": "carrick",       "name": "Carrick",                    "coords": [4, -10],   "river": null,         "resources": [],                "capacity": 2, "tag": "labor" },
+    { "id": "swissvale",     "name": "Swissvale",                  "coords": [18, -4],   "river": "monongahela","resources": ["limestone"],     "capacity": 2, "tag": "trade" },
+    { "id": "duquesne",      "name": "Duquesne",                   "coords": [20, -6],   "river": "monongahela","resources": ["iron","coal"],   "capacity": 3, "tag": "steel" }
+  ],
+  "rivers": [
+    { "id": "allegheny",   "name": "Allegheny River",   "path": ["etna","millvale","lawrenceville","strip","north_shore","downtown"] },
+    { "id": "monongahela", "name": "Monongahela River", "path": ["duquesne","rankin","braddock","homestead","hazelwood","south_side","mt_washington","downtown"] },
+    { "id": "ohio",        "name": "Ohio River",        "path": ["downtown","manchester","mckees_rocks"] }
+  ],
+  "bridges": [
+    { "id": "smithfield",   "name": "Smithfield St Bridge",  "river": "monongahela", "between": ["downtown","south_side"] },
+    { "id": "fort_pitt",    "name": "Fort Pitt Bridge",      "river": "monongahela", "between": ["downtown","mt_washington"] },
+    { "id": "fort_duquesne","name": "Fort Duquesne Bridge",  "river": "allegheny",   "between": ["downtown","north_shore"] },
+    { "id": "sixteenth",    "name": "16th St Bridge",        "river": "allegheny",   "between": ["strip","north_shore"] },
+    { "id": "thirty_first", "name": "31st St Bridge",        "river": "allegheny",   "between": ["lawrenceville","millvale"] },
+    { "id": "fortieth",     "name": "40th St Bridge",        "river": "allegheny",   "between": ["lawrenceville","etna"] },
+    { "id": "homestead_hi", "name": "Homestead High-Level",  "river": "monongahela", "between": ["homestead","swissvale"] },
+    { "id": "rankin_b",     "name": "Rankin Bridge",         "river": "monongahela", "between": ["rankin","swissvale"] },
+    { "id": "westend",      "name": "West End Bridge",       "river": "ohio",        "between": ["downtown","manchester"] },
+    { "id": "mckees_rocks", "name": "McKees Rocks Bridge",   "river": "ohio",        "between": ["manchester","mckees_rocks"] },
+    { "id": "hot_metal",    "name": "Hot Metal Bridge",      "river": "monongahela", "between": ["south_side","hazelwood"] },
+    { "id": "glenwood",     "name": "Glenwood Bridge",       "river": "monongahela", "between": ["hazelwood","homestead"] }
+  ]
+}

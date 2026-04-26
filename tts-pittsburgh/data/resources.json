@@ -1,0 +1,17 @@
+{
+  "$schema": "resources schema v1",
+  "resources": [
+    { "id": "coal",      "name": "煤",     "color": "#1A1A1A", "stack_max": 99, "category": "raw",      "icon": "coal.png" },
+    { "id": "iron",      "name": "铁矿",   "color": "#8B3A1F", "stack_max": 99, "category": "raw",      "icon": "iron.png" },
+    { "id": "limestone", "name": "石灰石", "color": "#F2EFE4", "stack_max": 99, "category": "raw",      "icon": "limestone.png" },
+    { "id": "coke",      "name": "焦煤",   "color": "#2A2A2A", "stack_max": 30, "category": "refined",  "icon": "coke.png", "produces_from": ["coal"] },
+    { "id": "steel",     "name": "钢",     "color": "#A8A9AD", "stack_max": 50, "category": "refined",  "icon": "steel.png", "recipe": { "inputs": { "coal": 1, "iron": 1, "limestone": 1 }, "outputs": { "steel": 1 }, "pollution": 1 } },
+    { "id": "goods",     "name": "商品",   "color": "#B58A4A", "stack_max": 20, "category": "consumer", "icon": "goods.png", "recipe": { "inputs": { "any_raw": 2 }, "outputs": { "goods": 1 } } },
+    { "id": "money",     "name": "美元",   "color": "#3B7A57", "stack_max": 999,"category": "currency",  "icon": "dollar.png" },
+    { "id": "pollution", "name": "污染",   "color": "#4F5246", "stack_max": 30, "category": "negative",  "icon": "smoke.png" },
+    { "id": "influence", "name": "影响力", "color": "#C0392B", "stack_max": 20, "category": "currency",  "icon": "influence.png" },
+    { "id": "vp",        "name": "胜利分", "color": "#E1B33A", "stack_max": 999,"category": "score",     "icon": "vp.png" }
+  ],
+  "coke_substitution_rule": "在 A4 炼钢动作里，1 焦煤可同时替代 1 煤+1 石灰石。",
+  "any_raw": ["coal","iron","limestone"]
+}

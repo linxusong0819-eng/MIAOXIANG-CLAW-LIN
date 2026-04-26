@@ -1,0 +1,264 @@
+{
+  "SaveName": "Pittsburgh: City of Steel",
+  "GameMode": "Pittsburgh: City of Steel",
+  "GameType": "Standard",
+  "GameComplexity": "Heavy",
+  "PlayingTime": [90, 120],
+  "PlayerCounts": [2, 4],
+  "Date": "",
+  "VersionNumber": "v13.x",
+  "Tags": ["industrial","worker placement","economic","heavy"],
+  "Gravity": 0.5,
+  "PlayArea": 1.0,
+  "Table": "Table_Glass",
+  "Sky": "Sky_Industrial",
+  "Note": "Replace every https://REPLACE-ME/... URL before sharing. Lua scripts live in /lua/ and should be injected before play.",
+  "TabStates": {
+    "0": {
+      "title": "Rules",
+      "body": "See docs/rulebook.md in the source repo. Host clicks the red START button to begin.",
+      "color": "Grey",
+      "visibleColor": { "r": 0.5, "g": 0.5, "b": 0.5 },
+      "id": 0
+    },
+    "1": {
+      "title": "Setup Checklist",
+      "body": "1) seat 2-4 players in Red/Yellow/Blue/Black\n2) host clicks START\n3) follow phase prompts at top of screen",
+      "color": "Grey",
+      "visibleColor": { "r": 0.5, "g": 0.5, "b": 0.5 },
+      "id": 1
+    }
+  },
+  "LuaScript": "-- See lua/Global.lua in source repo. Inject via tools/inject_lua.py or paste into TTS Global script editor.\n",
+  "LuaScriptState": "",
+  "XmlUI": "",
+  "ObjectStates": [
+    {
+      "GUID": "MMMMMM",
+      "Name": "Custom_Board",
+      "Transform": { "posX": 0, "posY": 1, "posZ": 0, "rotX": 0, "rotY": 0, "rotZ": 0, "scaleX": 8, "scaleY": 1, "scaleZ": 6 },
+      "Nickname": "Pittsburgh Main Board",
+      "Description": "Three rivers + 24 districts. Action zones overlaid as scripting zones.",
+      "GMNotes": "main_board",
+      "Tags": ["main_board"],
+      "ColorDiffuse": { "r": 1, "g": 1, "b": 1 },
+      "Locked": true,
+      "Grid": true,
+      "Snap": true,
+      "CustomImage": {
+        "ImageURL": "https://REPLACE-ME/board/main.png",
+        "ImageSecondaryURL": "",
+        "ImageScalar": 1.0,
+        "WidthScale": 0.0
+      }
+    },
+
+    { "GUID": "BTNGO1", "Name": "BlockSquare",
+      "Transform": { "posX": -20, "posY": 1.2, "posZ": -10, "rotX":0, "rotY":0, "rotZ":0, "scaleX":2, "scaleY":0.3, "scaleZ":1 },
+      "Nickname": "START GAME",
+      "ColorDiffuse": { "r":0.7,"g":0.1,"b":0.1 }, "Locked": true,
+      "GMNotes": "host:start_button" },
+
+    { "GUID": "BTNPS1", "Name": "BlockSquare",
+      "Transform": { "posX": -17, "posY": 1.2, "posZ": -10, "rotX":0, "rotY":0, "rotZ":0, "scaleX":1.5, "scaleY":0.3, "scaleZ":0.8 },
+      "Nickname": "PASS",
+      "ColorDiffuse": { "r":0.2,"g":0.6,"b":0.2 }, "Locked": true,
+      "GMNotes": "all:pass_button" },
+
+    { "GUID": "BTNSC1", "Name": "BlockSquare",
+      "Transform": { "posX": -14, "posY": 1.2, "posZ": -10, "rotX":0, "rotY":0, "rotZ":0, "scaleX":1.5, "scaleY":0.3, "scaleZ":0.8 },
+      "Nickname": "FINAL SCORE",
+      "ColorDiffuse": { "r":0.2,"g":0.2,"b":0.7 }, "Locked": true,
+      "GMNotes": "host:score_button" },
+
+    { "GUID": "ERATRK", "Name": "Counter",
+      "Transform": { "posX": -25, "posY": 1.2, "posZ": 8, "rotX":0,"rotY":0,"rotZ":0,"scaleX":1,"scaleY":1,"scaleZ":1 },
+      "Nickname": "Era", "GMNotes": "track:era", "Value": 1, "Locked": true },
+
+    { "GUID": "RNDTRK", "Name": "Counter",
+      "Transform": { "posX": -23, "posY": 1.2, "posZ": 8, "rotX":0,"rotY":0,"rotZ":0,"scaleX":1,"scaleY":1,"scaleZ":1 },
+      "Nickname": "Round", "GMNotes": "track:round", "Value": 1, "Locked": true },
+
+    { "GUID": "PHSTRK", "Name": "Counter",
+      "Transform": { "posX": -21, "posY": 1.2, "posZ": 8, "rotX":0,"rotY":0,"rotZ":0,"scaleX":1,"scaleY":1,"scaleZ":1 },
+      "Nickname": "Phase #", "GMNotes": "track:phase", "Value": 0, "Locked": true },
+
+    { "GUID": "SPLAY1", "Name": "Custom_Token",
+      "Transform": { "posX": 0, "posY": 1.5, "posZ": -8, "rotX":0,"rotY":0,"rotZ":0,"scaleX":1,"scaleY":1,"scaleZ":1 },
+      "Nickname": "Smithfield Bridge (Start Player)",
+      "GMNotes": "token:start_player",
+      "CustomImage": { "ImageURL": "https://REPLACE-ME/tokens/start_player.png" } },
+
+    { "GUID": "CONDCK", "Name": "DeckCustom",
+      "Transform": { "posX": 18, "posY": 1.5, "posZ": 6, "rotX":0,"rotY":180,"rotZ":180,"scaleX":1.5,"scaleY":1,"scaleZ":1.5 },
+      "Nickname": "Contract Deck",
+      "GMNotes": "deck:contracts",
+      "CustomDeck": {
+        "1": {
+          "FaceURL": "https://REPLACE-ME/cards/contracts/sheet.png",
+          "BackURL": "https://REPLACE-ME/cards/contracts/back.png",
+          "NumWidth": 10, "NumHeight": 6,
+          "BackIsHidden": true, "UniqueBack": false, "Type": 0
+        }
+      },
+      "ContainedObjects": []
+    },
+
+    { "GUID": "TECDCK", "Name": "DeckCustom",
+      "Transform": { "posX": 18, "posY": 1.5, "posZ": 0, "rotX":0,"rotY":180,"rotZ":180,"scaleX":1.5,"scaleY":1,"scaleZ":1.5 },
+      "Nickname": "Innovation Deck",
+      "GMNotes": "deck:tech",
+      "CustomDeck": {
+        "1": {
+          "FaceURL": "https://REPLACE-ME/cards/tech/sheet.png",
+          "BackURL": "https://REPLACE-ME/cards/tech/back.png",
+          "NumWidth": 6, "NumHeight": 5,
+          "BackIsHidden": true, "UniqueBack": false, "Type": 0
+        }
+      },
+      "ContainedObjects": []
+    },
+
+    { "GUID": "EVTDK1", "Name": "DeckCustom",
+      "Transform": { "posX": 18, "posY": 1.5, "posZ": -6, "rotX":0,"rotY":180,"rotZ":180,"scaleX":1.5,"scaleY":1,"scaleZ":1.5 },
+      "Nickname": "Era I Events",
+      "GMNotes": "{\"era\":1}",
+      "CustomDeck": {
+        "1": {
+          "FaceURL": "https://REPLACE-ME/cards/events_e1/sheet.png",
+          "BackURL": "https://REPLACE-ME/cards/events/back.png",
+          "NumWidth": 3, "NumHeight": 2,
+          "BackIsHidden": true, "UniqueBack": false, "Type": 0
+        }
+      },
+      "ContainedObjects": []
+    },
+
+    { "GUID": "EVTDK2", "Name": "DeckCustom",
+      "Transform": { "posX": 21, "posY": 1.5, "posZ": -6, "rotX":0,"rotY":180,"rotZ":180,"scaleX":1.5,"scaleY":1,"scaleZ":1.5 },
+      "Nickname": "Era II Events",
+      "GMNotes": "{\"era\":2}",
+      "CustomDeck": {
+        "1": {
+          "FaceURL": "https://REPLACE-ME/cards/events_e2/sheet.png",
+          "BackURL": "https://REPLACE-ME/cards/events/back.png",
+          "NumWidth": 3, "NumHeight": 2,
+          "BackIsHidden": true, "UniqueBack": false, "Type": 0
+        }
+      },
+      "ContainedObjects": []
+    },
+
+    { "GUID": "EVTDK3", "Name": "DeckCustom",
+      "Transform": { "posX": 24, "posY": 1.5, "posZ": -6, "rotX":0,"rotY":180,"rotZ":180,"scaleX":1.5,"scaleY":1,"scaleZ":1.5 },
+      "Nickname": "Era III Events",
+      "GMNotes": "{\"era\":3}",
+      "CustomDeck": {
+        "1": {
+          "FaceURL": "https://REPLACE-ME/cards/events_e3/sheet.png",
+          "BackURL": "https://REPLACE-ME/cards/events/back.png",
+          "NumWidth": 3, "NumHeight": 2,
+          "BackIsHidden": true, "UniqueBack": false, "Type": 0
+        }
+      },
+      "ContainedObjects": []
+    },
+
+    { "GUID": "EVTDK4", "Name": "DeckCustom",
+      "Transform": { "posX": 27, "posY": 1.5, "posZ": -6, "rotX":0,"rotY":180,"rotZ":180,"scaleX":1.5,"scaleY":1,"scaleZ":1.5 },
+      "Nickname": "Era IV Events",
+      "GMNotes": "{\"era\":4}",
+      "CustomDeck": {
+        "1": {
+          "FaceURL": "https://REPLACE-ME/cards/events_e4/sheet.png",
+          "BackURL": "https://REPLACE-ME/cards/events/back.png",
+          "NumWidth": 3, "NumHeight": 2,
+          "BackIsHidden": true, "UniqueBack": false, "Type": 0
+        }
+      },
+      "ContainedObjects": []
+    },
+
+    { "GUID": "BAGCOL", "Name": "Bag",
+      "Transform": { "posX": -18, "posY": 1.5, "posZ": 6, "rotX":0,"rotY":0,"rotZ":0,"scaleX":1.5,"scaleY":1.5,"scaleZ":1.5 },
+      "Nickname": "Coal Bag", "GMNotes": "bag:coal",
+      "ColorDiffuse": { "r":0.1,"g":0.1,"b":0.1 } },
+    { "GUID": "BAGIRN", "Name": "Bag",
+      "Transform": { "posX": -16, "posY": 1.5, "posZ": 6, "rotX":0,"rotY":0,"rotZ":0,"scaleX":1.5,"scaleY":1.5,"scaleZ":1.5 },
+      "Nickname": "Iron Bag", "GMNotes": "bag:iron",
+      "ColorDiffuse": { "r":0.55,"g":0.23,"b":0.12 } },
+    { "GUID": "BAGLST", "Name": "Bag",
+      "Transform": { "posX": -14, "posY": 1.5, "posZ": 6, "rotX":0,"rotY":0,"rotZ":0,"scaleX":1.5,"scaleY":1.5,"scaleZ":1.5 },
+      "Nickname": "Limestone Bag", "GMNotes": "bag:limestone",
+      "ColorDiffuse": { "r":0.95,"g":0.94,"b":0.89 } },
+    { "GUID": "BAGSTL", "Name": "Bag",
+      "Transform": { "posX": -12, "posY": 1.5, "posZ": 6, "rotX":0,"rotY":0,"rotZ":0,"scaleX":1.5,"scaleY":1.5,"scaleZ":1.5 },
+      "Nickname": "Steel Bar Bag", "GMNotes": "bag:steel",
+      "ColorDiffuse": { "r":0.66,"g":0.66,"b":0.68 } },
+    { "GUID": "BAGCOK", "Name": "Bag",
+      "Transform": { "posX": -10, "posY": 1.5, "posZ": 6, "rotX":0,"rotY":0,"rotZ":0,"scaleX":1.5,"scaleY":1.5,"scaleZ":1.5 },
+      "Nickname": "Coke Bag", "GMNotes": "bag:coke",
+      "ColorDiffuse": { "r":0.16,"g":0.16,"b":0.16 } },
+    { "GUID": "BAGGDS", "Name": "Bag",
+      "Transform": { "posX": -8, "posY": 1.5, "posZ": 6, "rotX":0,"rotY":0,"rotZ":0,"scaleX":1.5,"scaleY":1.5,"scaleZ":1.5 },
+      "Nickname": "Goods Bag", "GMNotes": "bag:goods",
+      "ColorDiffuse": { "r":0.71,"g":0.54,"b":0.29 } },
+    { "GUID": "BAGPOL", "Name": "Bag",
+      "Transform": { "posX": -6, "posY": 1.5, "posZ": 6, "rotX":0,"rotY":0,"rotZ":0,"scaleX":1.5,"scaleY":1.5,"scaleZ":1.5 },
+      "Nickname": "Pollution Bag", "GMNotes": "bag:pollution",
+      "ColorDiffuse": { "r":0.31,"g":0.32,"b":0.27 } },
+
+    {
+      "GUID": "PBRD_R", "Name": "Custom_Board", "Nickname": "Player Board (Red)",
+      "Transform": { "posX": -24, "posY": 1, "posZ": -10, "rotX": 0, "rotY": 0, "rotZ": 0, "scaleX": 3, "scaleY": 0.2, "scaleZ": 2 },
+      "GMNotes": "{\"color\":\"Red\"}", "Tags": ["player_board"], "Locked": true,
+      "CustomImage": { "ImageURL": "https://REPLACE-ME/boards/player_red.png" }
+    },
+    {
+      "GUID": "PBRD_Y", "Name": "Custom_Board", "Nickname": "Player Board (Yellow)",
+      "Transform": { "posX": -8, "posY": 1, "posZ": -10, "rotX": 0, "rotY": 0, "rotZ": 0, "scaleX": 3, "scaleY": 0.2, "scaleZ": 2 },
+      "GMNotes": "{\"color\":\"Yellow\"}", "Tags": ["player_board"], "Locked": true,
+      "CustomImage": { "ImageURL": "https://REPLACE-ME/boards/player_yellow.png" }
+    },
+    {
+      "GUID": "PBRD_B", "Name": "Custom_Board", "Nickname": "Player Board (Blue)",
+      "Transform": { "posX": 8, "posY": 1, "posZ": -10, "rotX": 0, "rotY": 0, "rotZ": 0, "scaleX": 3, "scaleY": 0.2, "scaleZ": 2 },
+      "GMNotes": "{\"color\":\"Blue\"}", "Tags": ["player_board"], "Locked": true,
+      "CustomImage": { "ImageURL": "https://REPLACE-ME/boards/player_blue.png" }
+    },
+    {
+      "GUID": "PBRD_K", "Name": "Custom_Board", "Nickname": "Player Board (Black)",
+      "Transform": { "posX": 24, "posY": 1, "posZ": -10, "rotX": 0, "rotY": 0, "rotZ": 0, "scaleX": 3, "scaleY": 0.2, "scaleZ": 2 },
+      "GMNotes": "{\"color\":\"Black\"}", "Tags": ["player_board"], "Locked": true,
+      "CustomImage": { "ImageURL": "https://REPLACE-ME/boards/player_black.png" }
+    },
+
+    { "GUID": "MNYRED", "Name": "Counter", "Nickname": "$ Red",
+      "Transform":{"posX":-26,"posY":1.2,"posZ":-12,"rotX":0,"rotY":0,"rotZ":0,"scaleX":1,"scaleY":1,"scaleZ":1},
+      "Value": 0, "GMNotes": "counter:money:Red" },
+    { "GUID": "MNYYLW", "Name": "Counter", "Nickname": "$ Yellow",
+      "Transform":{"posX":-10,"posY":1.2,"posZ":-12,"rotX":0,"rotY":0,"rotZ":0,"scaleX":1,"scaleY":1,"scaleZ":1},
+      "Value": 0, "GMNotes": "counter:money:Yellow" },
+    { "GUID": "MNYBLU", "Name": "Counter", "Nickname": "$ Blue",
+      "Transform":{"posX":6,"posY":1.2,"posZ":-12,"rotX":0,"rotY":0,"rotZ":0,"scaleX":1,"scaleY":1,"scaleZ":1},
+      "Value": 0, "GMNotes": "counter:money:Blue" },
+    { "GUID": "MNYBLK", "Name": "Counter", "Nickname": "$ Black",
+      "Transform":{"posX":22,"posY":1.2,"posZ":-12,"rotX":0,"rotY":0,"rotZ":0,"scaleX":1,"scaleY":1,"scaleZ":1},
+      "Value": 0, "GMNotes": "counter:money:Black" },
+
+    { "GUID": "VPRED",  "Name": "Counter", "Nickname": "VP Red",   "Transform":{"posX":-24,"posY":1.2,"posZ":-12,"rotX":0,"rotY":0,"rotZ":0,"scaleX":1,"scaleY":1,"scaleZ":1}, "Value":0, "GMNotes":"counter:vp:Red" },
+    { "GUID": "VPYLW",  "Name": "Counter", "Nickname": "VP Yellow","Transform":{"posX":-8, "posY":1.2,"posZ":-12,"rotX":0,"rotY":0,"rotZ":0,"scaleX":1,"scaleY":1,"scaleZ":1}, "Value":0, "GMNotes":"counter:vp:Yellow" },
+    { "GUID": "VPBLU",  "Name": "Counter", "Nickname": "VP Blue",  "Transform":{"posX":8,  "posY":1.2,"posZ":-12,"rotX":0,"rotY":0,"rotZ":0,"scaleX":1,"scaleY":1,"scaleZ":1}, "Value":0, "GMNotes":"counter:vp:Blue" },
+    { "GUID": "VPBLK",  "Name": "Counter", "Nickname": "VP Black", "Transform":{"posX":24, "posY":1.2,"posZ":-12,"rotX":0,"rotY":0,"rotZ":0,"scaleX":1,"scaleY":1,"scaleZ":1}, "Value":0, "GMNotes":"counter:vp:Black" },
+
+    { "GUID": "POLRED", "Name": "Counter", "Nickname": "Pollution Red",   "Transform":{"posX":-22,"posY":1.2,"posZ":-12,"rotX":0,"rotY":0,"rotZ":0,"scaleX":1,"scaleY":1,"scaleZ":1}, "Value":0, "GMNotes":"counter:pollution:Red" },
+    { "GUID": "POLYLW", "Name": "Counter", "Nickname": "Pollution Yellow","Transform":{"posX":-6, "posY":1.2,"posZ":-12,"rotX":0,"rotY":0,"rotZ":0,"scaleX":1,"scaleY":1,"scaleZ":1}, "Value":0, "GMNotes":"counter:pollution:Yellow" },
+    { "GUID": "POLBLU", "Name": "Counter", "Nickname": "Pollution Blue",  "Transform":{"posX":10, "posY":1.2,"posZ":-12,"rotX":0,"rotY":0,"rotZ":0,"scaleX":1,"scaleY":1,"scaleZ":1}, "Value":0, "GMNotes":"counter:pollution:Blue" },
+    { "GUID": "POLBLK", "Name": "Counter", "Nickname": "Pollution Black", "Transform":{"posX":26, "posY":1.2,"posZ":-12,"rotX":0,"rotY":0,"rotZ":0,"scaleX":1,"scaleY":1,"scaleZ":1}, "Value":0, "GMNotes":"counter:pollution:Black" },
+
+    { "GUID": "INFRED", "Name": "Counter", "Nickname": "Influence Red",   "Transform":{"posX":-20,"posY":1.2,"posZ":-12,"rotX":0,"rotY":0,"rotZ":0,"scaleX":1,"scaleY":1,"scaleZ":1}, "Value":0, "GMNotes":"counter:influence:Red" },
+    { "GUID": "INFYLW", "Name": "Counter", "Nickname": "Influence Yellow","Transform":{"posX":-4, "posY":1.2,"posZ":-12,"rotX":0,"rotY":0,"rotZ":0,"scaleX":1,"scaleY":1,"scaleZ":1}, "Value":0, "GMNotes":"counter:influence:Yellow" },
+    { "GUID": "INFBLU", "Name": "Counter", "Nickname": "Influence Blue",  "Transform":{"posX":12, "posY":1.2,"posZ":-12,"rotX":0,"rotY":0,"rotZ":0,"scaleX":1,"scaleY":1,"scaleZ":1}, "Value":0, "GMNotes":"counter:influence:Blue" },
+    { "GUID": "INFBLK", "Name": "Counter", "Nickname": "Influence Black", "Transform":{"posX":28, "posY":1.2,"posZ":-12,"rotX":0,"rotY":0,"rotZ":0,"scaleX":1,"scaleY":1,"scaleZ":1}, "Value":0, "GMNotes":"counter:influence:Black" }
+  ]
+}
