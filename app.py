@@ -20,7 +20,6 @@ else:
     pd = _pd
 
 API_BASE = "https://ai-saas.eastmoney.com"
-DEFAULT_API_KEY = ""
 MAX_HISTORY = 8
 
 
@@ -126,22 +125,39 @@ def ensure_streamlit_loaded() -> Any | None:
     return st
 
 
-def get_default_api_key() -> str:
-    if DEFAULT_API_KEY:
-        return DEFAULT_API_KEY
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirected request must never forward the API key."""
 
-    env_value = os.getenv("EM_API_KEY", "").strip()
-    if env_value:
-        return env_value
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
-    st_mod = ensure_streamlit_loaded()
-    if st_mod is not None:
-        try:
-            return str(st_mod.secrets.get("EM_API_KEY", "")).strip()
-        except Exception:
-            return ""
 
-    return ""
+def open_api_request(request: urllib.request.Request):
+    return urllib.request.build_opener(_NoRedirect()).open(request, timeout=120)
+
+
+def _redact(value: Any, key: str) -> Any:
+    """Remove a key echoed by the upstream before rendering or saving a response."""
+    if not key:
+        return value
+    if isinstance(value, str):
+        return value.replace(key, "[redacted]")
+    if isinstance(value, dict):
+        return {_redact(k, key): _redact(v, key) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_redact(item, key) for item in value]
+    return value
+
+
+def clear_history() -> None:
+    st.session_state.history = []
+    st.session_state.last_channel_id = ""
+    st.session_state.last_result = None
+
+
+def clear_session() -> None:
+    clear_history()
+    st.session_state.visitor_api_key = ""
 
 
 def build_headers(api_key: str) -> dict[str, str]:
@@ -256,7 +272,7 @@ def stream_request(
     on_event: Callable[[dict[str, Any], dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     spec = ENDPOINT_SPECS[endpoint_key]
-    state = new_state(endpoint_key, payload)
+    state = new_state(endpoint_key, _redact(payload, api_key))
     request = urllib.request.Request(
         API_BASE + spec.path,
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
@@ -265,12 +281,12 @@ def stream_request(
     )
 
     try:
-        with urllib.request.urlopen(request, timeout=120) as response:
+        with open_api_request(request) as response:
             state["http_status"] = response.status
-            state["response_headers"] = dict(response.headers.items())
+            state["response_headers"] = {"Content-Type": response.headers.get("Content-Type", "")}
             for raw_line in response:
                 line = raw_line.decode("utf-8", errors="ignore").strip()
-                event = parse_event_line(line)
+                event = _redact(parse_event_line(line), api_key)
                 if not event:
                     continue
 
@@ -304,17 +320,18 @@ def stream_request(
                 if on_event:
                     on_event(event, state)
     except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="ignore")
-        state["error"] = f"HTTP {exc.code}: {exc.reason}\n{body}"
-    except urllib.error.URLError as exc:
-        state["error"] = f"请求失败: {exc.reason}"
+        state["http_status"] = exc.code
+        state["error"] = f"HTTP {exc.code}，请核对接口权限与请求参数。"
+        exc.close()
+    except (OSError, ValueError, UnicodeError):
+        state["error"] = "请求失败，请核对网络、密钥格式及接口响应。"
 
     return state
 
 
 def json_request(api_key: str, endpoint_key: str, payload: dict[str, Any]) -> dict[str, Any]:
     spec = ENDPOINT_SPECS[endpoint_key]
-    state = new_state(endpoint_key, payload)
+    state = new_state(endpoint_key, _redact(payload, api_key))
     request = urllib.request.Request(
         API_BASE + spec.path,
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
@@ -323,10 +340,10 @@ def json_request(api_key: str, endpoint_key: str, payload: dict[str, Any]) -> di
     )
 
     try:
-        with urllib.request.urlopen(request, timeout=120) as response:
+        with open_api_request(request) as response:
             state["http_status"] = response.status
-            state["response_headers"] = dict(response.headers.items())
-            data = json.loads(response.read().decode("utf-8", errors="ignore"))
+            state["response_headers"] = {"Content-Type": response.headers.get("Content-Type", "")}
+            data = _redact(json.loads(response.read().decode("utf-8", errors="ignore")), api_key)
             if isinstance(data, dict):
                 state["raw_events"].append(data)
                 state["code"] = data.get("code")
@@ -346,10 +363,11 @@ def json_request(api_key: str, endpoint_key: str, payload: dict[str, Any]) -> di
             else:
                 state["error"] = "接口返回内容不是 JSON 对象"
     except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="ignore")
-        state["error"] = f"HTTP {exc.code}: {exc.reason}\n{body}"
-    except urllib.error.URLError as exc:
-        state["error"] = f"请求失败: {exc.reason}"
+        state["http_status"] = exc.code
+        state["error"] = f"HTTP {exc.code}，请核对接口权限与请求参数。"
+        exc.close()
+    except (OSError, ValueError, UnicodeError):
+        state["error"] = "请求失败，请核对网络、密钥格式及接口响应。"
 
     return state
 
@@ -719,12 +737,12 @@ def build_form_values(endpoint_key: str, preset: dict[str, Any] | None = None) -
             "0 / null - 申万行业": 0,
             "1 - 财富通行业": 1,
         }
-        type_label = st.selectbox("type", list(type_options.keys()), index=0)
-        industry_label = st.selectbox("industry", list(industry_options.keys()), index=0)
+        type_label = st.selectbox("type", list(type_options), index=list(type_options.values()).index(preset.get("type", 1)))
+        industry_label = st.selectbox("industry", list(industry_options), index=list(industry_options.values()).index(preset.get("industry", 0)))
         return {
             "entity": st.text_input("entity", value=str(preset.get("entity", "603391"))),
-            "type": int(preset.get("type", type_options[type_label])),
-            "industry": int(preset.get("industry", industry_options[industry_label])),
+            "type": type_options[type_label],
+            "industry": industry_options[industry_label],
         }
 
     if endpoint_key == "tougu_company":
@@ -732,10 +750,10 @@ def build_form_values(endpoint_key: str, preset: dict[str, Any] | None = None) -
             "0 / null - 申万行业": 0,
             "1 - 财富通行业": 1,
         }
-        industry_label = st.selectbox("industry", list(industry_options.keys()), index=0)
+        industry_label = st.selectbox("industry", list(industry_options), index=list(industry_options.values()).index(preset.get("industry", 0)))
         return {
             "entity": st.text_input("entity", value=str(preset.get("entity", "603391"))),
-            "industry": int(preset.get("industry", industry_options[industry_label])),
+            "industry": industry_options[industry_label],
         }
 
     if endpoint_key == "tougu_block":
@@ -743,10 +761,10 @@ def build_form_values(endpoint_key: str, preset: dict[str, Any] | None = None) -
             "0 / null - 申万行业": 0,
             "1 - 财富通概念板块": 1,
         }
-        industry_label = st.selectbox("industry", list(industry_options.keys()), index=0)
+        industry_label = st.selectbox("industry", list(industry_options), index=list(industry_options.values()).index(preset.get("industry", 0)))
         return {
             "entity": st.text_input("entity", value=str(preset.get("entity", "半导体"))),
-            "industry": int(preset.get("industry", industry_options[industry_label])),
+            "industry": industry_options[industry_label],
         }
 
     if endpoint_key == "scenario_news":
@@ -761,7 +779,7 @@ def build_form_values(endpoint_key: str, preset: dict[str, Any] | None = None) -
             list(scenario_map.keys()),
             index=max(0, list(scenario_map.values()).index(scenario_value) if scenario_value in scenario_map.values() else 0),
         )
-        scenario_value = int(preset.get("scenario", scenario_map[scenario_label]))
+        scenario_value = scenario_map[scenario_label]
         payload: dict[str, Any] = {"scenario": scenario_value}
         if scenario_value in (2, 3):
             payload["entity"] = st.text_input("entity", value=str(preset.get("entity", "东方财富")))
@@ -778,7 +796,7 @@ def build_form_values(endpoint_key: str, preset: dict[str, Any] | None = None) -
                 list(type_map.keys()),
                 index=max(0, list(type_map.values()).index(type_value) if type_value in type_map.values() else 0),
             )
-            payload["type"] = int(preset.get("type", type_map[type_label]))
+            payload["type"] = type_map[type_label]
             payload["infoType"] = st.text_input(
                 "infoType（可选，热门资讯时可限制 overseas）",
                 value=str(preset.get("infoType", "")),
@@ -822,10 +840,13 @@ def render_app() -> None:
         demo = DEMO_CASES[demo_name]
         api_key = st.text_input(
             "API Key",
-            value=get_default_api_key(),
+            value="",
+            key="visitor_api_key",
+            on_change=clear_history,
             type="password",
-            help="本地默认会预填你提供的 key；部署到云端时请改用 Secrets。",
+            help="仅在可信环境输入自己的密钥。密钥会经应用服务器发送至妙想接口。",
         )
+        st.button("清除密钥与请求历史", on_click=clear_session)
         endpoint_key = str(demo.get("endpoint", "stream_ask")) or "stream_ask"
         if demo_name == "自定义":
             endpoint_key = st.selectbox(
@@ -857,7 +878,7 @@ def render_app() -> None:
                 height=220,
             )
 
-        show_raw = st.checkbox("显示原始事件/响应", value=True)
+        show_raw = st.checkbox("显示原始事件/响应", value=False)
         debug_mode = st.checkbox("调试模式", value=False)
         submit = st.button("开始请求", type="primary", use_container_width=True)
         st.divider()
@@ -1033,7 +1054,7 @@ def cli_main() -> None:
     parser.add_argument("--cli", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--json-cli", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--endpoint", default="stream_ask", choices=list(ENDPOINT_SPECS.keys()))
-    parser.add_argument("--api-key", default=DEFAULT_API_KEY)
+    parser.add_argument("--api-key", default=os.getenv("EM_API_KEY", "").strip())
     parser.add_argument("--payload-json", default="", help="直接指定完整请求体 JSON")
     parser.add_argument("--question", default="你是谁")
     parser.add_argument("--deep-think", action="store_true")

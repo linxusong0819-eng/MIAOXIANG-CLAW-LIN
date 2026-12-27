@@ -1,16 +1,30 @@
-# 妙想流式接口演示
+# 妙想金融 AI 接口演示
+
+用同一个界面对比流式问答、研报引用、资讯来源和图表。可切换股票诊断、个股与行业涨跌分析、资讯场景总结等接口。
 
 ## 本地运行
 
-```powershell
-py -3 -m pip install -r requirements.txt
-py -3 -m streamlit run app.py
+推荐使用 Python 3.11 或 3.12。在项目目录下执行以下命令。
+
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-## 密钥
+网页密钥框默认为空。只在本人设备或可信站点输入自己的授权密钥。网页不会默认使用站点环境变量或 Secrets。应用服务器会处理你的输入并请求妙想接口。切换密钥时会清空此前的请求历史，演示结束后可点“清除密钥与请求历史”并关闭页面。
 
-把 `EM_API_KEY` 放到 Streamlit Cloud 的 Secrets，或者本地的 `~/.streamlit/secrets.toml`。
+## 演示路径
 
-## 部署
+1. 选择“资讯总结（股票消息）”，输入股票名称，查看正文和对应的资讯引用。
+2. 在同一页面将场景切到“行业消息”，再输入行业名称。请求会使用当前下拉框的选择。
+3. 选择“股票诊断（基本面）”，可改选技术面或其他诊断类型。返回的来源和图表取决于接口实际输出。
 
-Streamlit Cloud 的入口文件是 `app.py`。
+## 命令行与离线自检
+
+命令行读取本机环境变量 `EM_API_KEY`。兼容已有的 `--api-key` 参数，显式值优先。请勿将真实密钥写入命令历史、源码、截图或问题描述。以下测试使用模拟输入，无需真实密钥或外部网络。
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+更多信息见[部署与访问控制](STREAMLIT_DEPLOY.md)。
